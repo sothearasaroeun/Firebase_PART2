@@ -8,7 +8,7 @@ import 'song_repository.dart';
 
 class SongRepositoryFirebase extends SongRepository {
   final Uri songsUri = Uri.https(
-    'test-a2a77-default-rtdb.asia-southeast1.firebasedatabase.app',
+    'week8-practice-16a27-default-rtdb.asia-southeast1.firebasedatabase.app',
     '/songs.json',
   );
 
@@ -22,7 +22,11 @@ class SongRepositoryFirebase extends SongRepository {
 
       List<Song> result = [];
       for (final entry in songJson.entries) {
-        result.add(SongDto.fromJson(entry.key, entry.value));
+        final Map<String, dynamic> songMap = Map<String, dynamic>.from(
+          entry.value,
+        );
+
+        result.add(SongDto.fromJson(entry.key, songMap));
       }
       return result;
     } else {
@@ -33,4 +37,24 @@ class SongRepositoryFirebase extends SongRepository {
 
   @override
   Future<Song?> fetchSongById(String id) async {}
+
+  @override
+  Future<void> likeSong(String songId, int currentLikes) async {
+    final int updatedLikes = currentLikes + 1;
+
+    final Uri songUri = Uri.https(
+      'week8-practice-16a27-default-rtdb.asia-southeast1.firebasedatabase.app',
+      '/songs/$songId.json',
+    );
+
+    final http.Response response = await http.patch(
+      songUri,
+      body: json.encode({'likes': updatedLikes}),
+    );
+
+    if (response.statusCode != 200) {
+      throw Exception('Failed to update likes');
+    }
+  }
+
 }
