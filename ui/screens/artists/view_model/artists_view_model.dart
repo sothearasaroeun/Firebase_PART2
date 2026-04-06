@@ -13,17 +13,17 @@ class ArtistsViewModel extends ChangeNotifier {
   }
 
   void _init() async {
-    fetchArtists();
+    fetchArtists( forceFetch: false);
   }
 
-  void fetchArtists() async {
+  Future<void> fetchArtists({required bool forceFetch}) async {
     // 1- Loading state
     artistsValue = AsyncValue.loading();
     notifyListeners();
 
     try {
       // 2- Fetch is successfull
-      List<Artist> artists = await artistRepository.fetchArtists();
+      List<Artist> artists = await artistRepository.fetchArtists(forceFetch: forceFetch);
       artistsValue = AsyncValue.success(artists);
     } catch (e) {
       // 3- Fetch is unsucessfull
